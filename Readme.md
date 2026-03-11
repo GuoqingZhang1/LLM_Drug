@@ -11,8 +11,11 @@
   <a href="#-项目源码">项目源码</a> • 
   <a href="#-团队介绍">团队介绍</a>
 </p>
+<img width="794" height="478" alt="image" src="https://github.com/user-attachments/assets/4e837888-3195-43f4-9363-7d450deef712" />
+<img width="794" height="479" alt="image" src="https://github.com/user-attachments/assets/8991898b-fba3-4b84-b1cd-6efa9c1cb4e4" />
 
 ---
+
 
 ## 📖 项目背景
 本项目围绕 **“人工智能驱动的药物设计与智能递送系统协同开发”** 主题，深度融合 **AI、计算生物学与纳米技术**，打造了从分子发展到精准递送的全链条智能化平台。
@@ -68,7 +71,7 @@ sequenceDiagram
     A->>AD: 评估 ADMET 属性
     AD-->>A: 返回毒性/渗透性报告
     A->>U: 生成最终候选方案与递送建议
-
+```
 ---
 
 ## 🚀 系统部署 (System Deployment)
