@@ -1,0 +1,36 @@
+uniprot_id	disease_name
+P43140	Alcoholism
+P43140	Amphetamine-Related Disorders
+P43140	Anxiety
+P43140	Hypertension
+P43140	Kidney Calculi
+P43140	Severe Acute Respiratory Syndrome
+P43140	Stress Disorders, Post-Traumatic
+P43140	Substance Withdrawal Syndrome
+P43140	Tobacco Use Disorder
+P43140	Urinary Bladder, Neurogenic
+P15823	Alcoholism
+P15823	Amphetamine-Related Disorders
+P15823	Anxiety
+P15823	Hypertension
+P15823	Kidney Calculi
+P15823	Severe Acute Respiratory Syndrome
+P15823	Stress Disorders, Post-Traumatic
+P15823	Substance Withdrawal Syndrome
+P15823	Tobacco Use Disorder
+P15823	Urinary Bladder, Neurogenic
+P02768	Alcoholism
+P02768	Amphetamine-Related Disorders
+P02768	Anxiety
+P02768	Hypertension
+P02768	Kidney Calculi
+P02768	Severe Acute Respiratory Syndrome
+P02768	Stress Disorders, Post-Traumatic
+P02768	Substance Withdrawal Syndrome
+P02768	Tobacco Use Disorder
+P02768	Urinary Bladder, Neurogenic
+P61169	Alcoholism
+P61169	Amphetamine-Related Disorders
+P61169	Anxiety
+P61169	Hypertension
+P61169	Kidney Calculi

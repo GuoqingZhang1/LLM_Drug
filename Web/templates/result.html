@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Result - Boltz Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            color: #333;
+            background-color: #f3f4f6;
+            line-height: 1.6;
+        }
+        
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            margin-right: 480px; /* 留出右侧空间给聊天框 */
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 2rem;
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 0.5rem;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .data-table td {
+            padding: 0.75rem 0;
+            vertical-align: top;
+        }
+        .data-table tr:not(:last-child) td {
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .data-label {
+            font-weight: 500;
+            color: #4b5563;
+            width: 30%;
+        }
+        .data-value {
+            color: #6b7280;
+        }
+        .header {
+            text-align: left;
+            margin-bottom: 2rem;
+        }
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 0.5rem;
+        }
+        .header p {
+            font-size: 1.1rem;
+            color: #6b7280;
+        }
+        /* === Chat Interface Styles === */
+        .chat-container {
+            position: fixed; /* 固定定位 */
+            top: 2rem; /* 距离页面顶部2rem */
+            bottom: 2rem; /* 距离页面底部2rem */
+            right: 2rem; /* 距离页面右侧2rem */
+            width: 450px; /* 增加聊天框宽度 */
+            height: calc(100vh - 4rem); /* 占据除上下边距外的所有高度 */
+            border-radius: 1rem;
+            background-color: #ffffff;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e5e7eb;
+        }
+        .chat-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: center;
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 1.25rem;
+            background-color: #f9fafb;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+        }
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .chat-message {
+            max-width: 85%;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        .user-message {
+            background-color: #3b82f6;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        .agent-message {
+            background-color: #f3f4f6;
+            color: #1f2937;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        .chat-input-container {
+            padding: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 0.75rem;
+        }
+        .chat-input {
+            flex-grow: 1;
+            padding: 0.75rem 1.25rem;
+            border: 1px solid #d1d5db;
+            border-radius: 9999px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .chat-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+        }
+        .send-button {
+            padding: 0.75rem 1.5rem;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 600;
+        }
+        .send-button:hover {
+            background-color: #2563eb;
+        }
+        .smiles-entry {
+            font-family: monospace;
+            font-weight: bold;
+            color: #1f2937;
+            background-color: #e5e7eb;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+
+        <header class="header">
+            <a href="/" class="text-blue-600 hover:text-blue-800 transition duration-300">
+                <i class="fas fa-arrow-left"></i> Back to Search
+            </a>
+            <h1 class="mt-4">Search Results for {{ query or 'N/A' }}</h1>
+            <p class="text-gray-500 text-sm">Time: {{ timestamp }}</p>
+            <p>SMILES: <span class="smiles-entry">{{ current_smiles or 'N/A' }}</span></p>
+        </header>
+        
+        <div class="card">
+            <h2 class="section-title">Boltz Predictions</h2>
+            {% if boltz_predictions %}
+                {% for boltz_prediction in boltz_predictions %}
+                    <div class="mb-6 pb-6 border-b border-gray-200 last:border-b-0">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-2">SMILES: {{ boltz_prediction.SMILES }}</h3>
+                        {% if boltz_prediction.boltz_scores %}
+                            <table class="data-table">
+                                <tbody>
+                                {% for key, value in boltz_prediction.boltz_scores.items() %}
+                                    <tr>
+                                        <td class="data-label">{{ key }}</td>
+                                        <td class="data-value">{{ value }}</td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        {% else %}
+                            <p class="text-gray-500">No Boltz scores available for this SMILES.</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No Boltz data available.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">ADMET Results (Key Metrics)</h2>
+            {% if admet_results %}
+                {% for admet_result in admet_results %}
+                    <div class="mb-4">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-2">SMILES: {{ admet_result.SMILES }}</h3>
+                        <table class="data-table">
+                            <tbody>
+                            {% for key, value in admet_result.items() %}
+                                {% if key != 'SMILES' %}
+                                    <tr>
+                                        <td class="data-label">{{ key }}</td>
+                                        <td class="data-value">{{ value }}</td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No ADMET data available.</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-header">Carrier Design</div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-message agent-message">I am your helpful assistant for career designing. Please tell me which component you are interested in.</div>
+        </div>
+        <div class="chat-input-container">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Type a message...">
+            <button id="send-button" class="send-button">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // Chatbot Script
+        const chatInput = document.getElementById('chat-input');
+        const sendButton = document.getElementById('send-button');
+        const chatMessages = document.getElementById('chat-messages');
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-message', `${sender}-message`);
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        sendButton.addEventListener('click', async () => {
+            const message = chatInput.value.trim();
+            if (message === '') return;
+
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            const loadingMessage = document.createElement('div');
+            loadingMessage.classList.add('chat-message', 'agent-message');
+            loadingMessage.textContent = 'Agent is thinking...';
+            chatMessages.appendChild(loadingMessage);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (loadingMessage && loadingMessage.parentNode) {
+                    loadingMessage.parentNode.removeChild(loadingMessage);
+                }
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                if (data.error) {
+                    addMessage('Error: ' + data.error, 'agent');
+                } else {
+                    addMessage(data.response, 'agent');
+                }
+
+            } catch (error) {
+                console.error('Chat error:', error);
+                
+                if (loadingMessage && loadingMessage.parentNode) {
+                    loadingMessage.parentNode.removeChild(loadingMessage);
+                }
+
+                addMessage('An error occurred while connecting to the agent or parsing the response.', 'agent');
+            }
+        });
+    </script>
+</body>
+</html>

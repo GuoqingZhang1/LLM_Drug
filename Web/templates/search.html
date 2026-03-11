@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search - LLM4HENP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            color: #ffffff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* === Sidebar Styles === */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 300px;
+            height: 100%;
+            background-color: #1a1a1a;
+            color: #e5e7eb;
+            padding: 1.5rem;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease;
+            transform: translateX(0);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .results-list {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .results-list li {
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+
+        .results-list li:hover {
+            background-color: #2e2e2e;
+        }
+
+        .results-list a {
+            color: inherit;
+            text-decoration: none;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .result-item-content {
+            display: flex;
+            flex-direction: column;
+            margin-left: 0.75rem;
+            flex-grow: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            align-items: flex-start;
+        }
+
+        .result-title-sidebar {
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .result-time-sidebar {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            text-align: left;
+        }
+
+        .status-icon {
+            font-size: 1rem;
+            line-height: 1.5;
+            flex-shrink: 0;
+        }
+
+        .loading {
+            color: #2563eb;
+        }
+
+        .success {
+            color: #22c55e;
+        }
+
+        .failed {
+            color: #ef4444;
+        }
+
+        /* === Main Content Styles === */
+        .main-content {
+            flex-grow: 1;
+            padding: 20px;
+            position: relative;
+            height: 100%;
+            transition: margin-left 0.3s ease;
+            margin-left: 300px;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image: url('{{ url_for('static', filename='background.jpg') }}');
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.6);
+            transition: left 0.3s ease, width 0.3s ease;
+        }
+
+        .main-content.expanded .background-container {
+            left: 0;
+            width: 100%;
+        }
+
+        .content-center {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            position: relative;
+        }
+
+        .site-name {
+            font-size: 5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .search-container {
+            width: 80%;
+            max-width: 800px;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 20px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            outline: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        /* === Sidebar Toggle Button Styles === */
+        .toggle-button {
+            position: fixed;
+            top: 1rem;
+            left: 300px;
+            background-color: #1a1a1a;
+            color: #e5e7eb;
+            border: none;
+            padding: 0.75rem;
+            cursor: pointer;
+            border-radius: 0 8px 8px 0;
+            transition: left 0.3s ease;
+            z-index: 11;
+        }
+
+        .toggle-button.expanded {
+            left: 0;
+        }
+
+        .search-button {
+            display: none;
+        }
+
+        /* === Custom History Dropdown Styles === */
+        .history-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            margin-top: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            z-index: 5;
+            display: none;
+            text-align: left;
+        }
+
+        .history-dropdown ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .history-dropdown li {
+            padding: 10px;
+            cursor: pointer;
+            color: #333;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-dropdown li:hover {
+            background-color: #f1f5f9;
+        }
+
+        .history-dropdown .history-title {
+            text-decoration: none;
+            color: #1e293b;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .history-dropdown .history-time {
+            color: #9ca3af;
+            font-size: 0.8rem;
+            margin-left: 1rem;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">History</div>
+        <ul class="results-list" id="results-list">
+            {% for item in results %}
+                <li id="result-{{ item.id }}">
+                    {% if item.status == 'pending' %}
+                        <i class="fas fa-spinner fa-spin status-icon loading"></i>
+                        <div class="result-item-content">
+                            <span class="result-title-sidebar">{{ item.query }}</span>
+                            <span class="result-time-sidebar">Searching...</span>
+                        </div>
+                    {% elif item.status == 'failed' %}
+                        <i class="fas fa-exclamation-circle status-icon failed"></i>
+                        <div class="result-item-content">
+                            <span class="result-title-sidebar">{{ item.query }} - Failed</span>
+                            <span class="result-time-sidebar">An error occurred</span>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('result_page', id=item.id) }}">
+                            <i class="fas fa-check-circle status-icon success"></i>
+                            <div class="result-item-content">
+                                <span class="result-title-sidebar">{{ item.query }}</span>
+                                <span class="result-time-sidebar">{{ item.time }}</span>
+                            </div>
+                        </a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="main-content" id="main-content">
+        <button class="toggle-button" id="toggle-button">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="background-container" id="background-container"></div>
+        <div class="content-center">
+            <h1 class="site-name">Boltz Search</h1>
+            <div class="search-container">
+                <form id="search-form" class="w-full">
+                    <input type="text" name="query" id="search-box" placeholder="Enter your query..." class="search-box" required autocomplete="off">
+                    <button type="submit" class="hidden">Search</button>
+                </form>
+                <div id="history-dropdown" class="history-dropdown">
+                    <ul id="dropdown-list">
+                        </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === Sidebar toggle logic ===
+        const toggleButton = document.getElementById('toggle-button');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        const backgroundContainer = document.getElementById('background-container');
+        toggleButton.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+            if (sidebar.classList.contains('collapsed')) {
+                toggleButton.style.left = '0';
+                toggleButton.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                backgroundContainer.style.left = '0';
+                backgroundContainer.style.width = '100%';
+            } else {
+                toggleButton.style.left = '300px';
+                toggleButton.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                backgroundContainer.style.left = '300px';
+                backgroundContainer.style.width = 'calc(100% - 300px)';
+            }
+        });
+
+        // === Custom history dropdown logic ===
+        const searchBox = document.getElementById('search-box');
+        const historyDropdown = document.getElementById('history-dropdown');
+        const dropdownList = document.getElementById('dropdown-list');
+
+        let initialResults = [];
+
+        function populateDropdown(results) {
+            dropdownList.innerHTML = '';
+            if (results && results.length > 0) {
+                results.forEach(item => {
+                    const listItem = document.createElement('li');
+                    listItem.innerHTML = `
+                        <span class="history-title">${item.query}</span>
+                        <span class="history-time">${item.time || '...'}</span>
+                    `;
+                    listItem.addEventListener('click', (event) => {
+                        event.preventDefault();
+                        searchBox.value = item.query;
+                        historyDropdown.style.display = 'none';
+                        searchBox.focus();
+                    });
+                    dropdownList.appendChild(listItem);
+                });
+                historyDropdown.style.display = 'block';
+            } else {
+                historyDropdown.style.display = 'none';
+            }
+        }
+
+        // Fetch initial results from the server on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initialResults = {{ results | tojson }};
+            populateDropdown(initialResults);
+        });
+
+        searchBox.addEventListener('focus', () => {
+            if (initialResults.length > 0) {
+                populateDropdown(initialResults);
+                historyDropdown.style.display = 'block';
+            }
+        });
+
+        searchBox.addEventListener('blur', (event) => {
+            setTimeout(() => {
+                if (!historyDropdown.contains(document.activeElement)) {
+                    historyDropdown.style.display = 'none';
+                }
+            }, 100);
+        });
+
+        searchBox.addEventListener('input', () => {
+            const query = searchBox.value.toLowerCase();
+            if (query.length > 0) {
+                const filteredResults = initialResults.filter(item =>
+                    item.query.toLowerCase().includes(query)
+                );
+                populateDropdown(filteredResults);
+            } else {
+                populateDropdown(initialResults);
+            }
+        });
+
+        // === Search form submission logic ===
+        const searchForm = document.getElementById('search-form');
+        const resultsList = document.getElementById('results-list');
+
+        searchForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const query = searchBox.value;
+            const newRecordId = 'loading-' + Date.now();
+            const loadingItem = document.createElement('li');
+            loadingItem.id = newRecordId;
+            loadingItem.innerHTML = `
+                <i class="fas fa-spinner fa-spin status-icon loading"></i>
+                <div class="result-item-content">
+                    <span class="result-title-sidebar">${query}</span>
+                    <span class="result-time-sidebar">Searching...</span>
+                </div>
+            `;
+            resultsList.prepend(loadingItem);
+
+            fetch('/search', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ query: query })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const finishedItem = document.getElementById(newRecordId);
+                if (data.error) {
+                    finishedItem.innerHTML = `
+                        <i class="fas fa-exclamation-circle status-icon failed"></i>
+                        <div class="result-item-content">
+                            <span class="result-title-sidebar">${query} - Failed</span>
+                            <span class="result-time-sidebar">${data.error}</span>
+                        </div>
+                    `;
+                } else {
+                    const newResultId = data.id;
+                    finishedItem.id = `result-${newResultId}`;
+                    // 新的逻辑：由于后端会异步处理，这里我们只更新链接
+                    finishedItem.innerHTML = `
+                        <a href="/result/${newResultId}">
+                            <i class="fas fa-spinner fa-spin status-icon loading"></i>
+                            <div class="result-item-content">
+                                <span class="result-title-sidebar">${data.title}</span>
+                                <span class="result-time-sidebar">${data.time}</span>
+                            </div>
+                        </a>
+                    `;
+                    // 更新 initialResults
+                    const updatedResults = [{ id: newResultId, query: data.title, time: data.time, status: 'pending' }, ...initialResults];
+                    initialResults = updatedResults;
+                    populateDropdown(updatedResults);
+                }
+                searchBox.value = '';
+                historyDropdown.style.display = 'none';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                const finishedItem = document.getElementById(newRecordId);
+                finishedItem.innerHTML = `
+                    <i class="fas fa-exclamation-circle status-icon failed"></i>
+                    <div class="result-item-content">
+                        <span class="result-title-sidebar" style="color: #ef4444;">${query} - Failed</span>
+                        <span class="result-time-sidebar">Network error occurred</span>
+                    </div>
+                `;
+            });
+        });
+    </script>
+</body>
+</html>
